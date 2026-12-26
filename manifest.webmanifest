@@ -1,0 +1,2 @@
+{ "name": "Kartu Natal dan Tahun Baru", "short_name": "Kartu Ucapan", "description": "Buat kartu ucapan Natal dan Tahun Baru: JPEG, GIF, atau MP4.", "lang": "id", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#12294d", "theme_color": "#12294d",
+  "icons": [ { "src": "brand/ikon-192.png", "sizes": "192x192", "type": "image/png" }, { "src": "brand/ikon-512.png", "sizes": "512x512", "type": "image/png" }, { "src": "brand/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" } ] }

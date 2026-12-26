@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#12294d">
+<meta name="description" content="Tulis nama dan ucapan, pilih gambar, lalu simpan kartu Natal atau Tahun Baru sebagai JPEG, GIF, atau MP4. Gratis dari Amajing Labs.">
+<meta property="og:title" content="Kartu Natal dan Tahun Baru | Amajing Labs">
+<meta property="og:description" content="Buat kartu ucapanmu sendiri: gambar, GIF, atau video dengan musik. Gratis.">
+<title>Kartu Natal dan Tahun Baru | Amajing Labs</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="brand/ikon-192.png">
+<link rel="apple-touch-icon" href="brand/apple-touch-icon.png">
+<link rel="preload" href="font/alegreya400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="gaya.css?v=2">
+</head>
+<body>
+<div class="tata" id="tata">
+  <section class="panggung" aria-label="Pratinjau kartu">
+    <a class="merek" href="../5bip-xdq3-ghj1/"><img src="brand/logo-gelap.svg" alt="Amajing Labs" width="150" height="28"><span>Amajing Portal</span></a>
+    <div class="bingkai" id="bingkai"><canvas id="lihat" role="img" aria-label="Pratinjau kartu"></canvas></div>
+  </section>
+
+  <main class="meja">
+    <h1>Kartu Natal &amp; Tahun Baru</h1>
+    <p class="pembuka">Tulis ucapanmu, pilih gambarnya, lalu kirim ke orang tersayang.</p>
+    <p class="dalamapp" id="dalamApp" hidden>Kamu membuka halaman ini di dalam aplikasi lain. Supaya hasilnya bisa disimpan, buka lewat Chrome atau Safari.</p>
+
+    <form id="borang" autocomplete="off">
+      <div class="dua">
+        <div class="isian"><label for="untuk">Untuk</label><input id="untuk" maxlength="60" placeholder="Keluarga Santoso" enterkeyhint="done"></div>
+        <div class="isian"><label for="dari">Dari</label><input id="dari" maxlength="60" placeholder="Rina dan keluarga" enterkeyhint="done"></div>
+      </div>
+      <div class="isian"><label for="judul">Judul</label>
+        <input id="judul" maxlength="50" list="daftarJudul" enterkeyhint="done"><datalist id="daftarJudul"></datalist></div>
+      <div class="isian"><label for="pesan">Ucapan</label>
+        <textarea id="pesan" rows="4" maxlength="320" aria-describedby="sisa"></textarea>
+        <div class="bantu"><span id="sisa"></span></div></div>
+      <div class="contoh"><span id="lblContoh">Butuh ide? Pilih penerimanya, ketuk lagi untuk kalimat lain.</span><div class="pilihan" id="contoh" role="group" aria-labelledby="lblContoh"></div></div>
+
+      <fieldset><legend>Gambar</legend><div class="tema" id="tema"></div></fieldset>
+      <fieldset><legend>Foto</legend>
+        <div class="foto">
+          <input type="file" id="pilihFoto" accept="image/*" class="samar">
+          <label class="tombol" for="pilihFoto" id="lblFoto">Tambah foto</label>
+          <button type="button" class="taut" id="buangFoto" hidden>Hapus foto</button>
+        </div>
+        <div id="aturFoto" hidden><label for="zum">Perbesar foto</label><input type="range" id="zum" min="1" max="3" step="0.02" value="1">
+          <p class="bantu kiri">Geser foto langsung di kartu untuk mengatur posisinya.</p></div>
+      </fieldset>
+      <fieldset><legend>Bentuk</legend><div class="segmen" id="ukuran"></div></fieldset>
+      <fieldset><legend>Musik untuk video</legend><div class="segmen" id="musik"></div><button type="button" class="taut" id="putar" aria-pressed="false">Dengarkan musik</button></fieldset>
+
+      <details class="banyak"><summary>Kirim ke banyak nama sekaligus</summary>
+        <label for="nama">Daftar nama, satu nama per baris</label>
+        <textarea id="nama" rows="5" placeholder="Bapak Hendra&#10;Ibu Lestari&#10;Keluarga Wijaya"></textarea>
+        <button type="button" class="tombol" id="buatBanyak">Buat kartu untuk semua nama</button>
+        <p class="bantu kiri">Setiap nama mendapat gambar JPEG sendiri, paling banyak 100 nama, dalam satu berkas ZIP.</p>
+      </details>
+    </form>
+
+    <footer>
+      <p>Dibuat oleh <img src="brand/logo.svg" alt="Amajing Labs" width="126" height="23">. Kartu ini salah satu aplikasi di <a href="../5bip-xdq3-ghj1/">Amajing Portal</a>, tempat game dan aplikasi gratis lainnya.</p>
+      <p class="tautan"><a href="https://forms.gle/fZAtNMCwKqhQhgpKA" target="_blank" rel="noopener noreferrer">Kirim masukan</a><a href="https://saweria.co/amajinglabs" target="_blank" rel="noopener noreferrer">Traktir kopi</a><button type="button" class="taut" id="instal" hidden>Instal di perangkat</button></p>
+      <p class="halus">Nama, ucapan, dan fotomu tidak dikirim ke mana pun. Kartu dibuat langsung di perangkatmu.</p>
+    </footer>
+  </main>
+</div>
+
+<div class="kirim" id="kirim" role="group" aria-label="Simpan kartu">
+  <button type="button" data-jenis="jpeg"><b>Gambar</b><small>.jpeg</small></button>
+  <button type="button" data-jenis="gif"><b>Animasi</b><small>.gif</small></button>
+  <button type="button" data-jenis="mp4"><b>Video</b><small id="ketVideo">.mp4</small></button>
+  <button type="button" id="kirimTautan" hidden><b>Tautan</b><small>kartu hidup</small></button>
+</div>
+
+<dialog id="kotak" aria-labelledby="kjudul">
+  <h2 id="kjudul"></h2>
+  <div id="proses"><progress id="maju" max="1" value="0" aria-label="Kemajuan"></progress><p id="persen"></p></div>
+  <div id="hasil"><div id="media"></div><p id="rincian"></p></div>
+  <p id="salah" role="alert"></p>
+  <div class="aksi"><button type="button" class="utama" id="bagi">Bagikan</button><a class="utama" id="unduh" download>Simpan</a><button type="button" id="salin">Salin ajakan</button><button type="button" id="tutup">Tutup</button></div>
+</dialog>
+
+<!-- Tampilan penerima: kartu yang dibuka lewat tautan -->
+<section class="terima" id="terima" hidden aria-label="Kartu untukmu">
+  <button type="button" class="amplop" id="amplop"><span class="surat"><span class="tutup"></span><span class="segel"></span></span><b id="sapa"></b><small>Ketuk untuk membuka</small></button>
+  <div class="bingkai besar" id="bingkaiBesar"><canvas id="hidup" role="img"></canvas></div>
+  <div class="bawah"><button type="button" id="bisu" aria-pressed="false">Matikan musik</button><button type="button" class="utama" id="buatSendiri">Buat kartumu sendiri</button></div>
+</section>
+<div class="kabar" id="kabar" role="status"></div>
+
+<script src="kartu.js?v=2"></script>
+<script src="musik.js?v=2"></script>
+<script src="ekspor.js?v=2"></script>
+<script src="app.js?v=2"></script>
+</body>
+</html>
