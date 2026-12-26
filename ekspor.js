@@ -16,7 +16,7 @@
 
   async function gif(d, o) {
     var n = 48, k = new KARTU.Kartu(d, d.ukuran === 'tegak' ? 600 : 720), c = KARTU.kanvas(k.lebar, k.tinggi), x = c.getContext('2d', { willReadFrequently: true });
-    var w = new Worker('gif-worker.js?v=2');
+    var w = new Worker('gif-worker.js?v=3');
     function kirim(m, alih) { return new Promise(function (ok, no) { w.onmessage = function (e) { ok(e.data); }; w.onerror = function (e) { no(new Error(e.message || 'GIF')); }; w.postMessage(m, alih || []); }); }
     function ambil(p) { k.gambar(x, p); return x.getImageData(0, 0, c.width, c.height).data; }
     try {

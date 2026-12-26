@@ -8,31 +8,24 @@
     if (/\.pages\.dev$/.test(h)) h = h.split('.').slice(-3).join('.');
     return h.replace(/^www\./, '');
   }
-  var SITUS = alamat(), TAUTAN = SITUS ? SITUS + '/natal' : '';
-  var kini = new Date(), BL = kini.getMonth(), THN_NATAL = BL >= 6 ? kini.getFullYear() : kini.getFullYear() - 1, THN_BARU = THN_NATAL + 1;
-  var MUSIM_BARU = BL === 0 || (BL === 11 && kini.getDate() >= 27);
+  var SITUS = alamat(), TAUTAN = SITUS ? SITUS + '/kartu' : '', kini = new Date();
+  var URUT = ACARA.urut(kini), AWAL = URUT[0].a.id;
+  // Semua judul dan ucapan bawaan, untuk tahu mana yang sudah diubah sendiri oleh pemakai
+  var JUDUL_SEMUA = [], PESAN_SEMUA = [];
+  ACARA.semua.forEach(function (a) { JUDUL_SEMUA = JUDUL_SEMUA.concat(ACARA.judul(a, kini)); Object.keys(a.pesan).forEach(function (k) { PESAN_SEMUA = PESAN_SEMUA.concat(a.pesan[k]); }); });
+  function isiAwal(id) { var a = ACARA.ambil(id), k = Object.keys(a.pesan)[0]; return { judul: ACARA.judul(a, kini)[0], pesan: a.pesan[k][0], tema: ACARA.template(a)[0], musik: a.musik[0] }; }
 
-  var CONTOH = {
-    'Keluarga': ['Semoga sukacita Natal memenuhi rumah kita, dan kasih-Nya menjaga setiap langkah kita sepanjang tahun yang baru.', 'Jauh di mata, tetap dekat dalam doa. Semoga damai Natal menghangatkan kita semua, di mana pun kita berkumpul.', 'Terima kasih sudah menjadi tempat pulang yang paling hangat. Semoga Natal ini membawa sehat dan tawa untuk kita semua.'],
-    'Sahabat': ['Terima kasih sudah menemani tahun yang panjang ini. Semoga Natalmu hangat, dan kuenya masih sisa saat aku datang.', 'Semoga Natal ini memberimu istirahat yang cukup, kabar baik, dan alasan untuk tersenyum lebih lama.', 'Kado terbaik tahun ini: punya sahabat sepertimu. Selamat merayakan dengan orang-orang tersayang.'],
-    'Rekan kerja': ['Terima kasih atas kerja sama sepanjang tahun ini. Semoga Natal membawa damai dan semangat baru untuk kita semua.', 'Selamat menikmati libur bersama keluarga. Semoga tahun depan penuh kesempatan dan pencapaian baik.'],
-    'Pelanggan': ['Terima kasih atas kepercayaan Anda sepanjang tahun ini. Semoga Natal membawa damai dan kebahagiaan bagi Anda sekeluarga.', 'Merupakan kehormatan bagi kami dapat melayani Anda. Semoga sukacita Natal menyertai Anda dan keluarga.'],
-    'Rohani': ['Sebab seorang anak telah lahir untuk kita. Kiranya kasih Kristus tinggal di hati dan rumahmu, hari ini dan seterusnya.', 'Kemuliaan bagi Allah di tempat yang mahatinggi, dan damai sejahtera di bumi. Tuhan memberkatimu sekeluarga.', 'Terang itu telah datang. Kiranya Natal ini menguatkan iman, pengharapan, dan kasih di tengah keluargamu.'],
-    'Pasangan': ['Natal terasa lebih hangat karena ada kamu. Semoga kita merayakannya bersama untuk tahun-tahun yang panjang.', 'Dari semua lampu yang menyala malam ini, senyummu tetap yang paling terang.'],
-    'Tahun baru': ['Terima kasih untuk setiap cerita di tahun ini. Semoga tahun yang baru membawa sehat, rezeki, dan banyak alasan untuk bersyukur.', 'Yang berat sudah lewat, yang baik sedang menunggu. Selamat melangkah ke tahun yang baru.', 'Terima kasih atas kepercayaan dan kebersamaan sepanjang tahun ini. Semoga tahun depan kita tumbuh lebih baik bersama.']
-  };
-  var J_NATAL = ['Selamat Natal', 'Selamat Natal dan Tahun Baru ' + THN_BARU, 'Selamat Hari Natal ' + THN_NATAL, 'Merry Christmas', 'Damai Natal'], J_BARU = 'Selamat Tahun Baru ' + THN_BARU;
-  J_NATAL.concat(J_BARU, 'Happy New Year ' + THN_BARU).forEach(function (j) { var o = document.createElement('option'); o.value = j; $('daftarJudul').append(o); });
-  var SEMUA = [].concat.apply([], Object.keys(CONTOH).map(function (k) { return CONTOH[k]; }));
-
-  var d = MUSIM_BARU ? { untuk: '', dari: '', judul: J_BARU, pesan: CONTOH['Tahun baru'][0], tema: 'kembang', ukuran: 'tegak', musik: 'auld' }
-    : { untuk: '', dari: '', judul: 'Selamat Natal', pesan: CONTOH.Keluarga[0], tema: 'desa', ukuran: 'tegak', musik: 'malamkudus' };
-  try { var s = JSON.parse(localStorage.getItem('amj_natal_v1') || '{}'); Object.keys(d).forEach(function (k) { if (typeof s[k] === 'string') d[k] = s[k]; }); } catch (e) {}
+  var d = Object.assign({ untuk: '', dari: '', ukuran: 'tegak' }, isiAwal(AWAL));
+  try {
+    var s = JSON.parse(localStorage.getItem('amj_natal_v1') || '{}'); Object.keys(d).forEach(function (k) { if (typeof s[k] === 'string') d[k] = s[k]; });
+    // Kartu lama yang acaranya sudah lewat: pindah ke acara terdekat, nama tetap
+    var ac0 = ACARA.dari(d.tema), jd0 = ac0 && ACARA.jadwal(ACARA.ambil(ac0), kini); if (!ac0 || (!(Date.now() - s.pada < 4 * 864e5) && !(jd0 && jd0.sisa < 45) && s.tema)) Object.assign(d, isiAwal(AWAL));
+  } catch (e) {}
   var punya = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); };
-  function sahkan(o) { if (!punya(KARTU.TEMA, o.tema)) o.tema = 'desa'; if (!punya(KARTU.UKURAN, o.ukuran)) o.ukuran = 'tegak'; if (o.musik && !punya(MUSIK.LAGU, o.musik)) o.musik = ''; return o; }
-  sahkan(d);
+  function sahkan(o) { if (!ACARA.dari(o.tema)) o.tema = isiAwal(AWAL).tema; if (!punya(KARTU.UKURAN, o.ukuran)) o.ukuran = 'tegak'; if (o.musik && !punya(MUSIK.LAGU, o.musik)) o.musik = ''; return o; }
+  sahkan(d); var acara = ACARA.ambil(ACARA.dari(d.tema));
   var foto = null; // hanya di memori, tidak disimpan
-  function simpan() { try { localStorage.setItem('amj_natal_v1', JSON.stringify(d)); } catch (e) {} }
+  function simpan() { try { localStorage.setItem('amj_natal_v1', JSON.stringify(Object.assign({ pada: Date.now() }, d))); } catch (e) {} }
   function rapikan(t) { var b = t.replace(/\r/g, '').trim().replace(/[^\S\n]+/g, ' ').replace(/ ?\n ?/g, '\n').replace(/\n{3,}/g, '\n\n').split('\n'); return b.length > 9 ? b.slice(0, 8).join('\n') + '\n' + b.slice(8).filter(Boolean).join(' ') : b.join('\n'); }
   function data() { return { untuk: d.untuk.trim(), dari: d.dari.trim(), judul: d.judul.trim(), pesan: rapikan(d.pesan), tema: d.tema, ukuran: d.ukuran, tautan: TAUTAN, foto: foto }; }
 
@@ -69,34 +62,69 @@
   $('borang').addEventListener('submit', function (e) { e.preventDefault(); });
   $('borang').addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.type !== 'file') e.target.blur(); });
   function tandai(n) { Array.prototype.forEach.call($('contoh').children, function (b) { b.setAttribute('aria-pressed', String(b.textContent === n)); }); }
-  Object.keys(CONTOH).forEach(function (n) {
-    var b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.setAttribute('aria-pressed', 'false');
-    b.onclick = function () {
-      var a = CONTOH[n]; if (d.pesan.trim() && SEMUA.indexOf(d.pesan) < 0 && !confirm('Ganti ucapan yang sudah kamu tulis?')) return;
-      isi('pesan', a[(a.indexOf(d.pesan) + 1) % a.length]);
-      if (n === 'Tahun baru' && J_NATAL.indexOf(d.judul) > -1) isi('judul', J_BARU); else if (n !== 'Tahun baru' && d.judul === J_BARU) isi('judul', J_NATAL[0]);
-      tandai(n); ubah();
-    };
-    $('contoh').append(b);
-  });
+  function susunContoh() {
+    $('contoh').textContent = ''; Object.keys(acara.pesan).forEach(function (n) {
+      var b = document.createElement('button'), a = acara.pesan[n]; b.type = 'button'; b.textContent = n; b.setAttribute('aria-pressed', String(a.indexOf(d.pesan) > -1));
+      b.onclick = function () { if (d.pesan.trim() && PESAN_SEMUA.indexOf(d.pesan) < 0 && !confirm('Ganti ucapan yang sudah kamu tulis?')) return; isi('pesan', a[(a.indexOf(d.pesan) + 1) % a.length]); tandai(n); ubah(); };
+      $('contoh').append(b);
+    });
+    $('daftarJudul').textContent = ''; ACARA.judul(acara, kini).forEach(function (j) { var o = document.createElement('option'); o.value = j; $('daftarJudul').append(o); });
+  }
+  $('judulLain').onclick = function () { var j = ACARA.judul(acara, kini); isi('judul', j[(j.indexOf(d.judul) + 1) % j.length]); ubah(); };
   function radio(ke, nama, nilai, buatIsi, saat) {
     var l = document.createElement('label'), i = document.createElement('input'); i.type = 'radio'; i.name = nama; i.value = nilai; i.checked = d[nama] === nilai;
     i.onchange = function () { var dulu = d[nama]; d[nama] = nilai; segarkan(nama); if (saat) saat(dulu); ubah(); }; l.append(i); buatIsi(l); ke.append(l);
   }
   function segarkan(nama) { Array.prototype.forEach.call(document.getElementsByName(nama), function (i) { i.checked = i.value === d[nama]; i.parentNode.classList.toggle('terpilih', i.checked); }); }
-  function warnai() { var w = KARTU.TEMA[d.tema].warna, k = d.tema === 'kertas' ? '#2a5c41' : w[0], g = document.documentElement.style; g.setProperty('--kado', k); document.querySelector('meta[name=theme-color]').content = k; g.setProperty('--rasio', 1080 / KARTU.UKURAN[d.ukuran].h); $('ketVideo').textContent = '.mp4 ' + EKSPOR.lama(d.musik) + ' dtk'; }
-  function gantiTema() { // Malam Tahun Baru: ikut mengganti judul, ucapan, dan musik yang masih bawaan
-    if (d.tema === 'kembang') { if (J_NATAL.indexOf(d.judul) > -1) isi('judul', J_BARU); if (SEMUA.indexOf(d.pesan) > -1 && CONTOH['Tahun baru'].indexOf(d.pesan) < 0) { isi('pesan', CONTOH['Tahun baru'][0]); tandai('Tahun baru'); } if (d.musik === 'malamkudus') { d.musik = 'auld'; segarkan('musik'); gantiMusik(); } }
-    warnai();
+  function kado(t) { return t === 'kertas' ? '#2a5c41' : KARTU.tema(t).warna[0]; }
+  function warnai() { var k = kado(d.tema), g = document.documentElement.style; g.setProperty('--kado', k); document.querySelector('meta[name=theme-color]').content = k; g.setProperty('--rasio', 1080 / KARTU.UKURAN[d.ukuran].h); $('ketVideo').textContent = '.mp4 ' + EKSPOR.lama(d.musik) + ' dtk'; }
+
+  // ---------- acara ----------
+  function sisa(j) { return !j ? '' : j.sisa === 0 ? 'hari ini' : j.sisa === 1 ? 'besok' : j.sisa < 0 ? 'baru lewat' : j.sisa + ' hari lagi'; }
+  function lengkap(a, j) { return j ? j.hari + ', ' + j.teks + (a.kira ? ' (perkiraan)' : '') : 'Tanggal berikutnya menyusul'; }
+  function tampilAcara() {
+    var j = ACARA.jadwal(acara, kini); $('acaraNama').textContent = acara.nama; $('acaraTgl').textContent = lengkap(acara, j) + (j ? ', ' + sisa(j) : ''); $('acaraHari').textContent = j ? j.d.getDate() : '?'; $('acaraBulan').textContent = j ? j.bulan.slice(0, 3) : '';
+    $('dekat').textContent = ''; URUT.filter(function (u) { return u.a !== acara && u.j; }).slice(0, 4).forEach(function (u) { var b = document.createElement('button'); b.type = 'button'; b.textContent = u.a.nama; b.onclick = function () { pilihAcara(u.a.id); }; $('dekat').append(b); });
   }
-  var mini = {};
-  Object.keys(KARTU.TEMA).sort(function (a, b) { return MUSIM_BARU ? (b === 'kembang') - (a === 'kembang') : 0; }).forEach(function (t) { radio($('tema'), 'tema', t, function (l) { var c = document.createElement('canvas'); c.width = 212; c.height = 264; mini[t] = c; l.append(c, KARTU.TEMA[t].nama); }, gantiTema); });
+  function pilihAcara(id, tema) {
+    var a = ACARA.ambil(id), n = isiAwal(id), kustom = d.pesan.trim() && PESAN_SEMUA.indexOf(d.pesan) < 0; acara = a; d.tema = tema || n.tema;
+    if (!d.judul.trim() || JUDUL_SEMUA.indexOf(d.judul) > -1) isi('judul', n.judul); if (!kustom) isi('pesan', n.pesan); else kabar('Ucapan yang kamu tulis sendiri tidak diubah.');
+    d.musik = n.musik; var main = !!sumber; diam(); tampilAcara(); susunContoh(); susunMusik(); susunTema(); gantiTema(); if (main && d.musik) bunyi(d.musik);
+  }
+  function bukaAcara() {
+    var w = $('isiAcara'), bulan = ''; w.textContent = ''; URUT.forEach(function (u) {
+      var nb = u.j ? u.j.bulan : 'Tanggal berikutnya menyusul'; if (nb !== bulan) { var h = document.createElement('h3'); h.textContent = bulan = nb; w.append(h); }
+      var b = document.createElement('button'), t = document.createElement('span'), i = document.createElement('span'), n = document.createElement('b'), k = document.createElement('small'); b.type = 'button'; t.className = 'sobek'; t.textContent = u.j ? u.j.d.getDate() : '?'; n.textContent = u.a.nama; k.textContent = u.j ? [u.j.hari, sisa(u.j), u.a.kira && 'menunggu sidang isbat'].filter(Boolean).join(', ') : ACARA.template(u.a).length + ' gambar'; i.append(n, k); b.append(t, i); if (u.a === acara) b.setAttribute('aria-current', 'true');
+      b.onclick = function () { $('daftarAcara').close(); pilihAcara(u.a.id); scrollTo(0, 0); }; w.append(b);
+    });
+    $('daftarAcara').showModal(); w.scrollTop = 0;
+  }
+  $('gantiAcara').onclick = $('semuaAcara').onclick = bukaAcara; $('tutupAcara').onclick = function () { $('daftarAcara').close(); };
+  $('daftarAcara').addEventListener('click', function (e) { if (e.target === this) this.close(); });
+
+  // ---------- template ----------
+  var RINGKAS = 6, terbuka = false, giliran = 0, noTema = 0;
+  function gantiTema() { var no = ++noTema; warnai(); segarkan('tema'); KARTU.siapkanHuruf(d.tema).catch(function () {}).then(function () { if (no === noTema) ubah(); }); var i = ACARA.template(acara).indexOf(d.tema); $('temaKe').textContent = (i + 1) + ' dari ' + ACARA.template(acara).length; if (i >= RINGKAS && !terbuka) bukaTema(); }
+  function bukaTema() { terbuka = true; $('tema').classList.add('semua'); $('lihatSemua').hidden = true; antreMini(); }
+  $('lihatSemua').onclick = bukaTema;
+  function geserTema(n) { var t = ACARA.template(acara); d.tema = t[(t.indexOf(d.tema) + n + t.length) % t.length]; gantiTema(); }
+  $('lalu').onclick = function () { geserTema(-1); }; $('lanjut').onclick = function () { geserTema(1); };
+  $('acak').onclick = function () { geserTema(1 + Math.floor(Math.random() * (ACARA.template(acara).length - 1))); };
+  function susunTema() {
+    var t = ACARA.template(acara); terbuka = false; giliran++; $('tema').textContent = ''; $('tema').classList.remove('semua'); $('lihatSemua').hidden = false; $('lihatSemua').textContent = 'Lihat semua ' + t.length + ' gambar';
+    t.forEach(function (id) { radio($('tema'), 'tema', id, function (l) { var c = document.createElement('canvas'); c.width = 212; c.height = 264; c.dataset.id = id; l.append(c, KARTU.tema(id).nama); }, gantiTema); }); antreMini();
+  }
+  function antreMini() { // gambar kecil dibuat bergantian supaya layar tetap lancar
+    var no = ++giliran, a = Array.prototype.filter.call($('tema').querySelectorAll('canvas'), function (c, i) { return !c.dataset.jadi && (terbuka || i < RINGKAS); }), J = ACARA.judul(acara, kini)[0];
+    (function satu() { var c = a.shift(); if (!c || no !== giliran) return; KARTU.siapkanHuruf(c.dataset.id).catch(function () {}).then(function () { if (no !== giliran) return; var k = new KARTU.Kartu({ tema: c.dataset.id, ukuran: 'potret', untuk: '', judul: J, pesan: '', dari: '', mini: true }, 212), g = KARTU.kanvas(k.lebar, k.tinggi); k.gambar(g.getContext('2d'), k.momen); c.getContext('2d').drawImage(g, 0, 0, 212, 264); c.dataset.jadi = '1'; setTimeout(satu, 12); }); })();
+  }
   Object.keys(KARTU.UKURAN).forEach(function (u) { radio($('ukuran'), 'ukuran', u, function (l) { var s = document.createElement('small'); s.textContent = KARTU.UKURAN[u].ket; l.append(KARTU.UKURAN[u].nama, s); }, warnai); });
-  Object.keys(MUSIK.LAGU).concat('').forEach(function (m) { radio($('musik'), 'musik', m, function (l) { l.append(m ? MUSIK.LAGU[m].nama : 'Tanpa musik'); }, gantiMusik); });
-  ['tema', 'ukuran', 'musik'].forEach(segarkan);
-  function buatMini() {
-    var a = Object.keys(mini); (function satu() { var t = a.shift(); if (!t) return; var k = new KARTU.Kartu({ tema: t, ukuran: 'potret', untuk: '', judul: t === 'kembang' ? 'Selamat Tahun Baru' : 'Selamat Natal', pesan: '', dari: '', mini: true }, 212), c = KARTU.kanvas(k.lebar, k.tinggi); k.gambar(c.getContext('2d'), k.momen); mini[t].getContext('2d').drawImage(c, 0, 0, 212, 264); setTimeout(satu, 20); })();
+  var semuaLagu = false;
+  function susunMusik() {
+    var m = semuaLagu ? Object.keys(MUSIK.LAGU) : acara.musik.filter(Boolean); if (d.musik && m.indexOf(d.musik) < 0) m.push(d.musik); $('musik').textContent = '';
+    m.concat('').forEach(function (x) { radio($('musik'), 'musik', x, function (l) { l.append(x ? MUSIK.LAGU[x].nama : 'Tanpa musik'); }, gantiMusik); }); segarkan('musik'); $('laguLain').hidden = semuaLagu; $('putar').hidden = !d.musik;
   }
+  $('laguLain').onclick = function () { semuaLagu = true; susunMusik(); };
 
   // ---------- foto ----------
   $('pilihFoto').onchange = function () {
@@ -128,7 +156,7 @@
     MUSIK.dekode(ac, id).then(function (b) { if (no !== nomor) return; sumber = ac.createBufferSource(); sumber.buffer = b; sumber.loop = true; sumber.connect(ac.destination); sumber.start(); $('putar').textContent = 'Matikan musik'; $('putar').setAttribute('aria-pressed', 'true'); $('bisu').textContent = 'Matikan musik'; $('bisu').setAttribute('aria-pressed', 'false'); }).catch(function () { if (no === nomor) kabar('Musik belum bisa diputar. Periksa sambungan internetmu.'); });
   }
   function gantiMusik() { var main = !!sumber; diam(); $('putar').hidden = !d.musik; if (main && d.musik) bunyi(d.musik); warnai(); }
-  $('putar').hidden = !d.musik; $('putar').onclick = function () { sumber ? diam() : bunyi(d.musik); };
+  $('putar').onclick = function () { sumber ? diam() : bunyi(d.musik); };
   document.addEventListener('visibilitychange', function () { if (document.hidden) diam(); });
 
   // ---------- simpan & bagikan ----------
@@ -172,7 +200,7 @@
   $('salin').onclick = function () { salin(ajakan(), this, 'Salin ajakan'); };
 
   // ---------- kartu lewat tautan: isi kartu ada di belakang tanda #, tidak pernah terkirim ke server ----------
-  var KUNCI = ['untuk', 'dari', 'judul', 'pesan', 'tema', 'ukuran', 'musik'], BATAS = [60, 60, 50, 320, 12, 12, 12];
+  var KUNCI = ['untuk', 'dari', 'judul', 'pesan', 'tema', 'ukuran', 'musik'], BATAS = [60, 60, 50, 320, 16, 12, 12];
   function sandi(o) { var b = new TextEncoder().encode(JSON.stringify(KUNCI.map(function (k) { return o[k]; }))), s = ''; b.forEach(function (x) { s += String.fromCharCode(x); }); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
   function baca(t) { try { var s = atob(t.replace(/-/g, '+').replace(/_/g, '/')), a = JSON.parse(new TextDecoder().decode(Uint8Array.from(s, function (x) { return x.charCodeAt(0); }))), o = {}; if (!Array.isArray(a) || a.length !== KUNCI.length) return null; for (var i = 0; i < KUNCI.length; i++) { if (typeof a[i] !== 'string') return null; o[KUNCI[i]] = a[i].slice(0, BATAS[i]); } return sahkan(o); } catch (e) { return null; } }
   $('kirimTautan').hidden = !TAUTAN; $('kirim').classList.toggle('empat', !!TAUTAN);
@@ -186,13 +214,13 @@
     var m = /^#k=([\w-]+)$/.exec(location.hash); if (!m) return false; kiriman = baca(m[1]);
     if (!kiriman) { history.replaceState(null, '', location.pathname + location.search); kabar('Tautan kartunya tidak lengkap. Minta pengirim menyalin ulang.'); return false; }
     kiriman.tautan = TAUTAN; kiriman.pesan = rapikan(kiriman.pesan); utama.jalan = false; if ($('kotak').open) $('kotak').close(); diam();
-    var g = document.documentElement.style; g.setProperty('--kado', kiriman.tema === 'kertas' ? '#2a5c41' : KARTU.TEMA[kiriman.tema].warna[0]); g.setProperty('--rasio2', 1080 / KARTU.UKURAN[kiriman.ukuran].h);
+    var g = document.documentElement.style; g.setProperty('--kado', kado(kiriman.tema)); g.setProperty('--rasio2', 1080 / KARTU.UKURAN[kiriman.ukuran].h);
     $('sapa').textContent = kiriman.untuk ? 'Untuk ' + kiriman.untuk : 'Ada kartu untukmu'; $('terima').hidden = false; $('terima').classList.remove('buka'); $('tata').inert = $('kirim').inert = true; $('bisu').hidden = !kiriman.musik; document.body.classList.add('penerima');
-    if (!besar) besar = Layar($('hidup'), $('bingkaiBesar'), function () { return kiriman; }); besar.kotor = true; besar.jalan = false; $('amplop').focus(); return true;
+    if (!besar) besar = Layar($('hidup'), $('bingkaiBesar'), function () { return kiriman; }); KARTU.siapkanHuruf(kiriman.tema).catch(function () {}).then(function () { besar.kotor = true; }); besar.kotor = true; besar.jalan = false; $('amplop').focus(); return true;
   }
   $('amplop').onclick = function () { $('terima').classList.add('buka'); besar.kotor = true; besar.jalan = true; if (kiriman.musik) bunyi(kiriman.musik); setTimeout(function () { $('buatSendiri').focus({ preventScroll: true }); }, 900); };
   $('bisu').onclick = function () { sumber ? diam() : bunyi(kiriman.musik); };
-  $('buatSendiri').onclick = function () { diam(); besar.jalan = false; history.replaceState(null, '', location.pathname + location.search); $('terima').hidden = true; $('tata').inert = $('kirim').inert = false; document.body.classList.remove('penerima'); warnai(); utama.jalan = true; utama.kotor = true; scrollTo(0, 0); };
+  $('buatSendiri').onclick = function () { diam(); var ak = ACARA.dari(kiriman.tema); if (ak !== acara.id && !d.untuk && !d.dari && PESAN_SEMUA.indexOf(d.pesan) > -1) pilihAcara(ak, kiriman.tema); /* langsung ke acara yang sama dengan kartu yang diterima */ besar.jalan = false; history.replaceState(null, '', location.pathname + location.search); $('terima').hidden = true; $('tata').inert = $('kirim').inert = false; document.body.classList.remove('penerima'); warnai(); utama.jalan = true; utama.kotor = true; scrollTo(0, 0); };
   addEventListener('hashchange', terima);
 
   // ---------- instal ----------
@@ -200,7 +228,8 @@
   $('instal').onclick = function () { if (pasang) { pasang.prompt(); pasang = null; $('instal').hidden = true; } };
   if ('serviceWorker' in navigator && !UNTAIAN.has('tanpasw')) navigator.serviceWorker.register('sw.js').catch(function () {});
 
-  hitung(); warnai();
-  KARTU.siapkanHuruf().catch(function () {}).then(function () { if (!terima()) utama.jalan = true; setTimeout(buatMini, 60); });
-  window.NATAL = { d: d, data: data, sandi: sandi, baca: baca, utama: utama };
+  hitung(); tampilAcara(); susunContoh(); susunMusik(); segarkan('ukuran'); warnai();
+  KARTU.siapkanHuruf(d.tema).catch(function () {}).then(function () { if (!terima()) utama.jalan = true; setTimeout(function () { susunTema(); segarkan('tema'); var i = ACARA.template(acara).indexOf(d.tema); $('temaKe').textContent = (i + 1) + ' dari ' + ACARA.template(acara).length; if (i >= RINGKAS) bukaTema(); }, 60); });
+  addEventListener('load', function () { setTimeout(function () { if (d.musik && navigator.serviceWorker && navigator.serviceWorker.controller) MUSIK.berkas(d.musik).catch(function () {}); }, 3000); }); // supaya lagunya ada saat offline
+  window.NATAL = { d: d, data: data, sandi: sandi, baca: baca, utama: utama, pilihAcara: pilihAcara, gantiTema: gantiTema };
 })();

@@ -6,6 +6,14 @@
 @font-face{font-family:'Great Vibes';src:url(font/greatvibes.woff2) format('woff2');font-display:swap}
 @font-face{font-family:'Limelight';src:url(font/limelight.woff2) format('woff2');font-display:swap}
 @font-face{font-family:'Pacifico';src:url(font/pacifico.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'El Messiri';src:url(font/elmessiri.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'Alfa Slab One';src:url(font/alfaslab.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'Fredoka';src:url(font/fredoka.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'Abril Fatface';src:url(font/abril.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'Cinzel';src:url(font/cinzel.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'Kaushan Script';src:url(font/kaushan.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'Gochi Hand';src:url(font/gochi.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'Playball';src:url(font/playball.woff2) format('woff2');font-display:swap}
 :root{--tinta:#1d2b25;--redup:#54635b;--garis:#c9d2c8;--meja:#f4f6f0;--merah:#a51e2c;--merah2:#8a1522;--kado:#12294d;--rasio:.5625;--rasio2:.5625;color-scheme:light}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -52,16 +60,45 @@ textarea{resize:vertical;line-height:1.4;display:block}
 .pilihan button[aria-pressed=true]{border-color:var(--merah);color:var(--merah);font-weight:700}
 fieldset{border:0;padding:0;margin:0 0 24px;min-width:0}
 /* pilihan gambar berbentuk label kado: sudut terpotong dan lubang tali */
-.tema{display:flex;gap:12px;overflow-x:auto;padding:4px 4px 10px;margin:0 -4px;scroll-snap-type:x proximity}
-.tema label{position:relative;flex:0 0 106px;scroll-snap-align:start;margin:0;font-weight:400;font-size:16px;line-height:1.2;text-align:center;cursor:pointer}
-.tema canvas{display:block;width:106px;height:132px;clip-path:polygon(18% 0,82% 0,100% 13%,100% 100%,0 100%,0 13%);margin-bottom:6px;background:#ddd}
+.tema{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 12px}
+.tema label{position:relative;margin:0;font-weight:400;font-size:16px;line-height:1.2;text-align:center;cursor:pointer}
+.tema:not(.semua) label:nth-child(n+7){display:none}
+.tema canvas{display:block;width:100%;height:auto;aspect-ratio:212/264;clip-path:polygon(18% 0,82% 0,100% 13%,100% 100%,0 100%,0 13%);margin-bottom:6px;background:#dfe3da}
 .tema label::before{content:'';position:absolute;left:50%;top:7px;width:11px;height:11px;margin-left:-5.5px;border-radius:50%;background:var(--meja);z-index:1}
-.tema input,.segmen input{position:absolute;opacity:0;pointer-events:none}
+.tema label::after{content:'';display:block;height:4px;border-radius:2px;margin-top:4px}
 .tema label.terpilih{font-weight:700;color:var(--merah)}
-.tema label::after{content:'';position:absolute;left:0;right:0;top:135px;height:4px;border-radius:2px;background:transparent}
 .tema label.terpilih::after{background:var(--merah)}
-.tema canvas{margin-bottom:12px}
+.tema input,.segmen input{position:absolute;opacity:0;pointer-events:none}
 .tema label:has(:focus-visible),.segmen label:has(:focus-visible){outline:3px solid #e0a527;outline-offset:2px;border-radius:8px}
+.ke{font-weight:400;color:var(--redup);margin-left:6px}
+.alat{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin-top:14px}
+.sebaris{display:flex;justify-content:space-between;align-items:baseline}
+.sebaris .taut{min-height:36px}
+/* acara: lembar kalender sobek */
+.kini,.lembar .isi button{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;width:100%;text-align:left;background:#fff;border:1.5px solid var(--garis);border-radius:8px;padding:10px 14px 10px 10px}
+.kini:hover,.lembar .isi button:hover{border-color:var(--merah)}
+.kini b,.lembar .isi b{display:block;font-size:20px;line-height:1.2}
+.kini small,.lembar .isi small{display:block;font-size:16px;color:var(--redup);line-height:1.3}
+.sobek{display:grid;justify-items:center;align-content:end;width:54px;height:58px;background:#fbf8ef;border-top:9px solid var(--merah);border-radius:4px 4px 2px 2px;box-shadow:0 1px 0 #d9d2bf,0 3px 0 #fff,0 4px 0 #d9d2bf;color:var(--merah2);font-weight:700;font-size:27px;line-height:1.35;font-variant-numeric:lining-nums}
+.sobek i{font-style:normal;font-weight:400;font-size:14px;line-height:1;color:var(--redup)}
+.ganti{color:var(--merah);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.dekat{margin-top:12px;color:var(--redup)}
+.dekat .pilihan{margin:6px 0 2px}
+.lembar{padding:0;width:min(560px,calc(100vw - 28px));height:min(760px,calc(100dvh - 28px));overflow:hidden}
+.lembar[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
+.kepala{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1.5px solid var(--garis)}
+.kepala h2{margin:0}
+.lembar .isi{overflow-y:auto;overscroll-behavior:contain;padding:4px 16px 20px;background:var(--meja)}
+.lembar h3{font-size:18px;margin:18px 4px 8px;color:var(--redup)}
+.lembar .isi button{margin-bottom:8px;grid-template-columns:auto 1fr}
+.lembar .isi button[aria-current]{border-color:var(--merah);background:#fbeeee}
+.lembar .sobek{align-content:center}
+/* tombol geser gambar di kiri kanan kartu */
+.muka{display:grid;grid-template-columns:44px minmax(0,auto) 44px;justify-content:center;align-items:center;gap:12px;min-height:0;height:100%;width:100%}
+.muka>button{width:44px;height:56px;border:0;border-radius:8px;background:rgba(255,255,255,.14);display:grid;place-items:center}
+.muka>button:hover{background:rgba(255,255,255,.28)}
+.muka>button::before{content:'';width:13px;height:13px;border:solid #fff;border-width:3px 0 0 3px;transform:translateX(3px) rotate(-45deg)}
+#lanjut::before{transform:translateX(-3px) rotate(135deg)}
 .segmen{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .segmen label{position:relative;margin:0;border:1.5px solid var(--garis);background:#fff;border-radius:8px;padding:9px 8px;min-height:48px;display:grid;align-content:center;text-align:center;font-weight:400;line-height:1.25;cursor:pointer}
 .segmen small{display:block;color:var(--redup);font-size:15px}
@@ -126,9 +163,10 @@ body.penerima{overflow:hidden}
 @media (min-width:900px){
   body{padding-bottom:0}
   .tata{display:grid;grid-template-columns:minmax(0,1fr) 560px;min-height:100vh}
-  .tema{flex-wrap:wrap;overflow:visible;gap:16px 24px}.tema label{flex-basis:146px}.tema canvas{width:146px;height:182px}.tema label::after{top:185px}
+  .tema{gap:18px 20px}
   .panggung{height:100vh;padding:22px 32px 34px;gap:18px}
   .bingkai{align-self:center;height:auto;max-height:100%;width:min(100%,calc((100vh - 110px) * var(--rasio)))}
+  .muka{align-self:center;height:auto;grid-template-columns:48px minmax(0,1fr) 48px;justify-items:center}
   .meja{padding:34px 36px 120px;margin:0;max-width:none}
   .kirim,.kirim.empat{left:auto;width:560px;padding:12px 36px}
 }

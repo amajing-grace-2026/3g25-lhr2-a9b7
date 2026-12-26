@@ -6,41 +6,46 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#12294d">
-<meta name="description" content="Tulis nama dan ucapan, pilih gambar, lalu simpan kartu Natal atau Tahun Baru sebagai JPEG, GIF, atau MP4. Gratis dari Amajing Labs.">
-<meta property="og:title" content="Kartu Natal dan Tahun Baru | Amajing Labs">
-<meta property="og:description" content="Buat kartu ucapanmu sendiri: gambar, GIF, atau video dengan musik. Gratis.">
-<title>Kartu Natal dan Tahun Baru | Amajing Labs</title>
+<meta name="description" content="Kartu ucapan untuk 29 hari besar Indonesia. Pilih acara dan gambar, tulis nama, lalu simpan sebagai JPEG, GIF, atau MP4. Gratis dari Amajing Labs.">
+<meta property="og:title" content="Kartu Ucapan | Amajing Labs">
+<meta property="og:description" content="Kartu ucapan untuk 29 hari besar Indonesia: gambar, GIF, atau video dengan musik. Gratis.">
+<title>Kartu Ucapan | Amajing Labs</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="brand/ikon-192.png">
 <link rel="apple-touch-icon" href="brand/apple-touch-icon.png">
 <link rel="preload" href="font/alegreya400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="gaya.css?v=2">
+<link rel="stylesheet" href="gaya.css?v=3">
 </head>
 <body>
 <div class="tata" id="tata">
   <section class="panggung" aria-label="Pratinjau kartu">
     <a class="merek" href="../5bip-xdq3-ghj1/"><img src="brand/logo-gelap.svg" alt="Amajing Labs" width="150" height="28"><span>Amajing Portal</span></a>
-    <div class="bingkai" id="bingkai"><canvas id="lihat" role="img" aria-label="Pratinjau kartu"></canvas></div>
+    <div class="muka"><button type="button" id="lalu" aria-label="Gambar sebelumnya"></button><div class="bingkai" id="bingkai"><canvas id="lihat" role="img" aria-label="Pratinjau kartu"></canvas></div><button type="button" id="lanjut" aria-label="Gambar berikutnya"></button></div>
   </section>
 
   <main class="meja">
-    <h1>Kartu Natal &amp; Tahun Baru</h1>
-    <p class="pembuka">Tulis ucapanmu, pilih gambarnya, lalu kirim ke orang tersayang.</p>
+    <h1>Kartu Ucapan</h1>
+    <p class="pembuka">Pilih acaranya, pilih gambarnya, tulis ucapanmu, lalu kirim.</p>
     <p class="dalamapp" id="dalamApp" hidden>Kamu membuka halaman ini di dalam aplikasi lain. Supaya hasilnya bisa disimpan, buka lewat Chrome atau Safari.</p>
 
     <form id="borang" autocomplete="off">
+      <fieldset class="acara"><legend>Acara</legend>
+        <button type="button" class="kini" id="gantiAcara"><span class="sobek"><i id="acaraBulan"></i><span id="acaraHari"></span></span><span><b id="acaraNama"></b><small id="acaraTgl"></small></span><span class="ganti">Ganti</span></button>
+        <div class="dekat"><span id="lblDekat">Berikutnya:</span><div class="pilihan" id="dekat" role="group" aria-labelledby="lblDekat"></div><button type="button" class="taut" id="semuaAcara">Lihat semua acara setahun</button></div>
+      </fieldset>
+      <fieldset><legend>Gambar <span class="ke" id="temaKe" aria-live="polite"></span></legend><div class="tema" id="tema"></div>
+        <div class="alat"><button type="button" class="tombol" id="lihatSemua">Lihat semua gambar</button><button type="button" class="taut" id="acak">Pilihkan acak</button></div></fieldset>
       <div class="dua">
         <div class="isian"><label for="untuk">Untuk</label><input id="untuk" maxlength="60" placeholder="Keluarga Santoso" enterkeyhint="done"></div>
         <div class="isian"><label for="dari">Dari</label><input id="dari" maxlength="60" placeholder="Rina dan keluarga" enterkeyhint="done"></div>
       </div>
-      <div class="isian"><label for="judul">Judul</label>
+      <div class="isian"><div class="sebaris"><label for="judul">Judul</label><button type="button" class="taut" id="judulLain">Judul lain</button></div>
         <input id="judul" maxlength="50" list="daftarJudul" enterkeyhint="done"><datalist id="daftarJudul"></datalist></div>
       <div class="isian"><label for="pesan">Ucapan</label>
         <textarea id="pesan" rows="4" maxlength="320" aria-describedby="sisa"></textarea>
         <div class="bantu"><span id="sisa"></span></div></div>
-      <div class="contoh"><span id="lblContoh">Butuh ide? Pilih penerimanya, ketuk lagi untuk kalimat lain.</span><div class="pilihan" id="contoh" role="group" aria-labelledby="lblContoh"></div></div>
+      <div class="contoh"><span id="lblContoh">Butuh ide? Pilih salah satu, ketuk lagi untuk kalimat lain.</span><div class="pilihan" id="contoh" role="group" aria-labelledby="lblContoh"></div></div>
 
-      <fieldset><legend>Gambar</legend><div class="tema" id="tema"></div></fieldset>
       <fieldset><legend>Foto</legend>
         <div class="foto">
           <input type="file" id="pilihFoto" accept="image/*" class="samar">
@@ -51,7 +56,7 @@
           <p class="bantu kiri">Geser foto langsung di kartu untuk mengatur posisinya.</p></div>
       </fieldset>
       <fieldset><legend>Bentuk</legend><div class="segmen" id="ukuran"></div></fieldset>
-      <fieldset><legend>Musik untuk video</legend><div class="segmen" id="musik"></div><button type="button" class="taut" id="putar" aria-pressed="false">Dengarkan musik</button></fieldset>
+      <fieldset><legend>Musik untuk video</legend><div class="segmen" id="musik"></div><button type="button" class="taut" id="putar" aria-pressed="false">Dengarkan musik</button> <button type="button" class="taut" id="laguLain">Lagu lain</button></fieldset>
 
       <details class="banyak"><summary>Kirim ke banyak nama sekaligus</summary>
         <label for="nama">Daftar nama, satu nama per baris</label>
@@ -76,6 +81,11 @@
   <button type="button" id="kirimTautan" hidden><b>Tautan</b><small>kartu hidup</small></button>
 </div>
 
+<dialog id="daftarAcara" class="lembar" aria-labelledby="jAcara">
+  <div class="kepala"><h2 id="jAcara">Pilih acara</h2><button type="button" class="taut" id="tutupAcara">Tutup</button></div>
+  <div class="isi" id="isiAcara"></div>
+</dialog>
+
 <dialog id="kotak" aria-labelledby="kjudul">
   <h2 id="kjudul"></h2>
   <div id="proses"><progress id="maju" max="1" value="0" aria-label="Kemajuan"></progress><p id="persen"></p></div>
@@ -92,9 +102,12 @@
 </section>
 <div class="kabar" id="kabar" role="status"></div>
 
-<script src="kartu.js?v=2"></script>
-<script src="musik.js?v=2"></script>
-<script src="ekspor.js?v=2"></script>
-<script src="app.js?v=2"></script>
+<script src="motif.js?v=3"></script>
+<script src="tata.js?v=3"></script>
+<script src="acara.js?v=3"></script>
+<script src="kartu.js?v=3"></script>
+<script src="musik.js?v=3"></script>
+<script src="ekspor.js?v=3"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

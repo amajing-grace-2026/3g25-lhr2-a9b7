@@ -1,2 +1,3 @@
-Alegreya Sans, Berkshire Swash, Great Vibes, Limelight, Lobster, Pacifico, dan Yeseva One berasal dari Google Fonts
+Abril Fatface, Alegreya Sans, Alfa Slab One, Berkshire Swash, Cinzel, El Messiri, Fredoka, Gochi Hand,
+ Great Vibes, Kaushan Script, Limelight, Lobster, Pacifico, Playball, dan Yeseva One berasal dari Google Fonts
 dan berlisensi SIL Open Font License 1.1 (https://openfontlicense.org). Boleh dipakai dan didistribusikan bersama aplikasi ini.
